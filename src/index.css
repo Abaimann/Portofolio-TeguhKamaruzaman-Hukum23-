@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { @apply bg-[#050811] font-sans text-white antialiased; }
+@layer base { h1, h2, h3 { @apply font-display; } }
+
+@keyframes footer-float {
+  from { transform: translate3d(0, 4px, 0); }
+  to { transform: translate3d(0, -10px, 0); }
+}
+
+.footer-float {
+  animation: footer-float var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.footer-sticker {
+  transform: rotate(var(--rot, 0deg)) scale(1) translate3d(0, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group:hover .footer-sticker,
+.group:focus-visible .footer-sticker {
+  transform: rotate(0deg) scale(1.24) translate3d(0, -6px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-float { animation: none; }
+}
