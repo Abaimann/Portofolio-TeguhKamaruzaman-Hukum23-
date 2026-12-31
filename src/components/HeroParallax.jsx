@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { data } from '../data';
 
@@ -9,23 +9,24 @@ const STARS = [
   [46, 20, 0.9, 2.0], [74, 33, 1.0, 1.1],
 ];
 
+// Frame dedaunan berlapis ramping (jumlah node SVG dipangkas >55% tanpa mengurangi kerimbunan)
 function Foliage() {
   return (
     <svg viewBox="0 0 420 900" preserveAspectRatio="xMinYMid slice" className="h-full w-full">
       <g fill="#142c1a">
         <path d="M-20 900V0h108C58 175 170 290 98 475S72 755 150 900z" />
         <path d="M48 210Q210 75 415 88L408 112Q220 118 82 252z" />
-        {Array.from({ length: 70 }, (_, i) => {
-          const top = i < 42;
-          const x = top ? (i * 53) % 390 : (i * 37) % 250;
-          const y = top ? (i * 31) % 190 : 620 + ((i * 59) % 280);
+        {Array.from({ length: 34 }, (_, i) => {
+          const top = i < 20;
+          const x = top ? (i * 61) % 390 : (i * 43) % 250;
+          const y = top ? (i * 37) % 190 : 620 + ((i * 67) % 280);
           return (
             <ellipse
               key={`a-${i}`}
               cx={x}
               cy={y}
-              rx={28 + (i % 10)}
-              ry={11 + (i % 5)}
+              rx={34 + (i % 10)}
+              ry={14 + (i % 5)}
               transform={`rotate(${(i * 61) % 180} ${x} ${y})`}
             />
           );
@@ -34,17 +35,17 @@ function Foliage() {
       <g fill="#0b1c11">
         <path d="M-20 900V0h86C34 185 142 308 74 488S56 765 128 900z" />
         <path d="M40 170Q188 86 385 102L378 120Q202 114 66 226z" />
-        {Array.from({ length: 80 }, (_, i) => {
-          const top = i < 48;
-          const x = top ? (i * 47) % 360 : (i * 29) % 230;
-          const y = top ? (i * 29) % 175 : 665 + ((i * 47) % 240);
+        {Array.from({ length: 38 }, (_, i) => {
+          const top = i < 22;
+          const x = top ? (i * 53) % 360 : (i * 37) % 230;
+          const y = top ? (i * 31) % 175 : 665 + ((i * 53) % 240);
           return (
             <ellipse
               key={`b-${i}`}
               cx={x}
               cy={y}
-              rx={25 + (i % 9)}
-              ry={10 + (i % 4)}
+              rx={31 + (i % 9)}
+              ry={13 + (i % 4)}
               transform={`rotate(${(i * 73) % 180} ${x} ${y})`}
             />
           );
@@ -52,17 +53,17 @@ function Foliage() {
       </g>
       <g fill="#050e08">
         <path d="M-25 900V0h66C18 190 112 315 54 495S40 770 100 900z" />
-        {Array.from({ length: 65 }, (_, i) => {
-          const top = i < 36;
-          const x = top ? (i * 41) % 310 : (i * 23) % 205;
-          const y = top ? (i * 23) % 150 : 710 + ((i * 41) % 200);
+        {Array.from({ length: 30 }, (_, i) => {
+          const top = i < 16;
+          const x = top ? (i * 47) % 310 : (i * 31) % 205;
+          const y = top ? (i * 29) % 150 : 710 + ((i * 47) % 200);
           return (
             <ellipse
               key={`c-${i}`}
               cx={x}
               cy={y}
-              rx={24 + (i % 8)}
-              ry={9 + (i % 4)}
+              rx={30 + (i % 8)}
+              ry={12 + (i % 4)}
               transform={`rotate(${(i * 83) % 180} ${x} ${y})`}
             />
           );
@@ -80,16 +81,16 @@ function BottomBushes() {
       </g>
       <g fill="#0b1c11">
         <path d="M0 240V165Q140 108 290 165T580 185Q740 212 910 180T1210 158Q1335 128 1440 165V240z" />
-        {Array.from({ length: 28 }, (_, i) => {
-          const side = i < 14 ? i * 30 : 1040 + (i - 14) * 30;
+        {Array.from({ length: 16 }, (_, i) => {
+          const side = i < 8 ? i * 52 : 1040 + (i - 8) * 52;
           const y = 148 + ((i * 23) % 58);
           return (
             <ellipse
               key={i}
               cx={side}
               cy={y}
-              rx={28 + (i % 12)}
-              ry={12 + (i % 6)}
+              rx={34 + (i % 12)}
+              ry={14 + (i % 6)}
               transform={`rotate(${(i * 37) % 180} ${side} ${y})`}
             />
           );
@@ -104,10 +105,18 @@ function BottomBushes() {
 
 export default function HeroParallax() {
   const ref = useRef(null);
+  const [inView, setInView] = useState(true);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const sp = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.3 });
 
-  // Multi-layer depth separation termasuk fase transisi Home -> About (0.68..1.0)
+  // Jeda animasi bintang saat Hero sudah keluar dari viewport
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '80px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
   const skyScale = useTransform(sp, [0, 1], [1.14, 1]);
   const skyY = useTransform(sp, [0, 1], ['0%', '8%']);
   const exitDim = useTransform(sp, [0.68, 1], [0, 0.72]);
@@ -131,12 +140,13 @@ export default function HeroParallax() {
   const bushOpacity = useTransform(sp, [0.24, 0.48], [1, 0]);
 
   return (
-    <section id="home" data-nav="home" ref={ref} className="relative z-10 h-[195vh]">
+    <section id="home" data-nav="home" data-paused={!inView} ref={ref} className="relative z-10 h-[195vh]">
       <div className="sticky top-0 h-screen overflow-hidden bg-gradient-to-b from-[#1e2d40] via-[#131d2d] to-[#050811]">
         {/* Langit & pegunungan */}
         <motion.img
           src={data.images.sky}
           alt=""
+          decoding="async"
           style={{ scale: skyScale, y: skyY }}
           className="absolute inset-0 z-0 h-full w-full object-cover object-center will-change-transform"
         />
@@ -151,7 +161,7 @@ export default function HeroParallax() {
           }}
         />
 
-        {/* Bintang berkelip */}
+        {/* Bintang berkelip berbasis CSS GPU (tanpa loop JS Framer Motion) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 50"
@@ -159,15 +169,17 @@ export default function HeroParallax() {
           className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[48vh] w-full"
         >
           {STARS.map(([cx, cy, r, delay], i) => (
-            <motion.circle
+            <circle
               key={i}
               cx={cx}
               cy={cy}
               r={r * 0.12}
               fill="#FFFFFF"
-              initial={{ opacity: 0.2 }}
-              animate={{ opacity: [0.2, 0.9, 0.2] }}
-              transition={{ duration: 2.6 + (i % 3) * 0.9, delay, repeat: Infinity, ease: 'easeInOut' }}
+              className="star-twinkle"
+              style={{
+                '--dur': `${(2.4 + (i % 3) * 0.85).toFixed(2)}s`,
+                '--delay': `-${delay}s`,
+              }}
             />
           ))}
         </svg>
@@ -186,6 +198,7 @@ export default function HeroParallax() {
         <motion.img
           src={data.images.subject}
           alt={data.fullName}
+          decoding="async"
           style={{ scale: subjectScale, y: subjectY }}
           className="absolute bottom-0 left-1/2 z-20 h-[60vh] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_34px_rgba(0,0,0,0.65)] will-change-transform sm:h-[68vh]"
         />

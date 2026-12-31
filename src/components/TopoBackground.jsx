@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-// Garis kontur marching squares dirender SEKALI ke tile PNG offscreen agar scroll & backdrop-blur tetap 60fps
-const S = 720, N = 90, step = S / N, T = Math.PI * 2;
+// Field dievaluasi SEKALI per simpul grid (Float32Array) lalu dirender ke tile PNG offscreen (~100x lebih cepat)
+const S = 720, N = 64, step = S / N, T = Math.PI * 2;
 const field = (x, y) => {
   const u = x / S, v = y / S;
   return (
@@ -15,22 +15,43 @@ const field = (x, y) => {
 let cachedSegments = null;
 function getSegments() {
   if (cachedSegments) return cachedSegments;
+  const stride = N + 1;
+  const grid = new Float32Array(stride * stride);
+  for (let i = 0; i <= N; i++) {
+    const x = i * step;
+    for (let j = 0; j <= N; j++) {
+      grid[i * stride + j] = field(x, j * step);
+    }
+  }
+
   const segs = [];
   for (let level = -2.1; level <= 2.1; level += 0.35) {
     for (let i = 0; i < N; i++) {
+      const x = i * step;
+      const row0 = i * stride;
+      const row1 = (i + 1) * stride;
       for (let j = 0; j < N; j++) {
-        const x = i * step, y = j * step;
+        const y = j * step;
+        const v0 = grid[row0 + j] - level;
+        const v1 = grid[row1 + j] - level;
+        const v2 = grid[row1 + j + 1] - level;
+        const v3 = grid[row0 + j + 1] - level;
+        // Skip sel yang seluruh sudutnya di sisi yang sama (mayoritas sel)
+        if ((v0 > 0 && v1 > 0 && v2 > 0 && v3 > 0) || (v0 <= 0 && v1 <= 0 && v2 <= 0 && v3 <= 0)) continue;
+
         const c = [[x, y], [x + step, y], [x + step, y + step], [x, y + step]];
-        const val = c.map(([a, b]) => field(a, b) - level);
+        const val = [v0, v1, v2, v3];
         const pts = [];
         for (let k = 0; k < 4; k++) {
           const n = (k + 1) % 4;
           if ((val[k] > 0) !== (val[n] > 0)) {
             const t = val[k] / (val[k] - val[n]);
-            pts.push([c[k][0] + t * (c[n][0] - c[k][0]), c[k][1] + t * (c[n][1] - c[k][1])]);
+            pts.push(c[k][0] + t * (c[n][0] - c[k][0]), c[k][1] + t * (c[n][1] - c[k][1]));
           }
         }
-        for (let k = 0; k + 1 < pts.length; k += 2) segs.push(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1]);
+        for (let k = 0; k + 3 < pts.length; k += 4) {
+          segs.push(pts[k], pts[k + 1], pts[k + 2], pts[k + 3]);
+        }
       }
     }
   }

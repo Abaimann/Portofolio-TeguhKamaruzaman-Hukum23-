@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { siCss3, siFigma, siHtml5, siJavascript, siLaravel, siNodedotjs, siOpenjdk, siPhp, siPython, siReact, siTailwindcss, siVite } from 'simple-icons';
 import { data } from '../data';
@@ -12,8 +13,19 @@ const STICKERS = [
 ];
 
 export default function Footer() {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  // Jeda animasi 12 stiker mengambang saat footer tidak berada di viewport
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '120px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <footer data-nav="contact" data-theme="light" className="bg-[#F8FAFC] px-3 pb-4 text-slate-500">
+    <footer ref={ref} data-nav="contact" data-theme="light" data-paused={!inView} className="bg-[#F8FAFC] px-3 pb-4 text-slate-500">
       <div className="relative h-[300px] overflow-hidden rounded-3xl bg-[#3A6EC5] md:h-[400px]">
         <div className="absolute right-5 top-5 z-10 flex gap-2">
           {SOCIALS.map(({ key, name, icon }) => (

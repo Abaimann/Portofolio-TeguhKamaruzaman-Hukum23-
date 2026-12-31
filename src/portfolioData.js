@@ -15,4 +15,4 @@ export const awards = [0, 1, 2, 3, 4].map((i) => ({
   title: `Penghargaan ${i + 1}`,
   img: i % 2 ? cert('PENGHARGAAN', '#FEF9E7', '#422006', '#B45309') : cert('CERTIFICATE', '#111827', '#FEF3C7', '#D4A017'),
 }));
-export const gallery = Array.from({ length: 10 }, (_, i) => `/images/gallery-${String(i + 1).padStart(2, '0')}.jpg`);
+export const gallery = Array.from({ length: 10 }, (_, i) => `/images/gallery-${String(i + 1).padStart(2, '0')}.webp`);

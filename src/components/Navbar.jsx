@@ -5,34 +5,69 @@ const ITEMS = ['home', 'about', 'portfolio', 'contact'];
 
 function Mascot() {
   const headRef = useRef(null);
-  const [eye, setEye] = useState({ x: 0, y: 0 });
+  const eyesRef = useRef(null);
   const [blink, setBlink] = useState(false);
 
+  // Update posisi pupil langsung lewat DOM + rAF tanpa memicu React re-render per piksel mouse
   useEffect(() => {
-    const onMove = (e) => {
+    let center = { x: 0, y: 0 };
+    const measure = () => {
       if (!headRef.current) return;
       const r = headRef.current.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
+      center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+    measure();
+    const t = setTimeout(measure, 420); // ukur ulang setelah spring pill selesai
+
+    let pending = false;
+    let lastX = 0;
+    let lastY = 0;
+    let rafId = 0;
+
+    const apply = () => {
+      pending = false;
+      if (!eyesRef.current) return;
+      const dx = lastX - center.x;
+      const dy = lastY - center.y;
       const len = Math.hypot(dx, dy) || 1;
       const mag = Math.min(2, len / 85);
-      setEye({ x: (dx / len) * mag, y: (dy / len) * mag });
+      eyesRef.current.style.transform = `translate3d(${((dx / len) * mag).toFixed(2)}px, ${((dy / len) * mag).toFixed(2)}px, 0)`;
     };
+
+    const onMove = (e) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!pending) {
+        pending = true;
+        rafId = requestAnimationFrame(apply);
+      }
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('resize', measure);
+    };
   }, []);
 
   useEffect(() => {
     let timer;
+    let unblink;
     const loop = () => {
       timer = setTimeout(() => {
         setBlink(true);
-        setTimeout(() => setBlink(false), 140);
+        unblink = setTimeout(() => setBlink(false), 140);
         loop();
-      }, 3200 + Math.random() * 2400);
+      }, 3400 + Math.random() * 2400);
     };
     loop();
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(unblink);
+    };
   }, []);
 
   return (
@@ -56,22 +91,24 @@ function Mascot() {
           strokeWidth="0.6"
         />
         <ellipse cx="20" cy="15.5" rx="14.5" ry="12.5" fill="#fff" />
-        <ellipse
-          cx={15 + eye.x}
-          cy={14.2 + eye.y}
-          rx="2.3"
-          ry={blink ? 0.45 : 2.8}
-          fill="#0F172A"
-          style={{ transition: 'ry 80ms ease' }}
-        />
-        <ellipse
-          cx={25 + eye.x}
-          cy={14.2 + eye.y}
-          rx="2.3"
-          ry={blink ? 0.45 : 2.8}
-          fill="#0F172A"
-          style={{ transition: 'ry 80ms ease' }}
-        />
+        <g ref={eyesRef}>
+          <ellipse
+            cx="15"
+            cy="14.2"
+            rx="2.3"
+            ry={blink ? 0.45 : 2.8}
+            fill="#0F172A"
+            style={{ transition: 'ry 80ms ease' }}
+          />
+          <ellipse
+            cx="25"
+            cy="14.2"
+            rx="2.3"
+            ry={blink ? 0.45 : 2.8}
+            fill="#0F172A"
+            style={{ transition: 'ry 80ms ease' }}
+          />
+        </g>
         <path
           d="M15.5 18.8 Q20 22.4 24.5 18.8"
           fill="none"
@@ -89,23 +126,40 @@ export default function Navbar() {
   const [light, setLight] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    let navEls = [...document.querySelectorAll('[data-nav]')];
+    let lightEls = [...document.querySelectorAll('[data-theme="light"]')];
+    let ticking = false;
+    let rafId = 0;
+
+    const update = () => {
+      ticking = false;
+      if (!navEls.length) navEls = [...document.querySelectorAll('[data-nav]')];
+      if (!lightEls.length) lightEls = [...document.querySelectorAll('[data-theme="light"]')];
+      const threshold = window.innerHeight * 0.45;
       let current = 'home';
-      document.querySelectorAll('[data-nav]').forEach((el) => {
-        if (el.getBoundingClientRect().top <= window.innerHeight * 0.45) current = el.dataset.nav;
+      for (let i = 0; i < navEls.length; i++) {
+        if (navEls[i].getBoundingClientRect().top <= threshold) current = navEls[i].dataset.nav;
+      }
+      const isLight = lightEls.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= 50 && r.bottom > 50;
       });
-      setActive(current);
-      setLight(
-        [...document.querySelectorAll('[data-theme="light"]')].some((el) => {
-          const r = el.getBoundingClientRect();
-          return r.top <= 50 && r.bottom > 50;
-        })
-      );
+      setActive((prev) => (prev === current ? prev : current));
+      setLight((prev) => (prev === isLight ? prev : isLight));
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };

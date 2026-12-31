@@ -83,6 +83,8 @@ function Folder({ folder }) {
             <img
               src={item.img}
               alt=""
+              loading="lazy"
+              decoding="async"
               draggable="false"
               className="h-full w-full rounded-lg object-cover"
             />

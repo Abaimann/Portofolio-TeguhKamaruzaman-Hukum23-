@@ -25,7 +25,7 @@ export const data = {
     { key: 'awards', label: 'Awards', count: 5, color: '#D97706' },
   ],
   formEndpoint: '', // isi URL Formspree (atau sejenis) agar pesan benar-benar terkirim
-  candid: '/images/candid.jpg', // path foto candid, mis. '/images/candid.jpg'
+  candid: '/images/candid.webp', // path foto candid, mis. '/images/candid.webp'
   socials: {
     linkedin: { user: '@username', url: '#' },
     instagram: { user: '@username', url: '#' },
@@ -33,11 +33,11 @@ export const data = {
     tiktok: { user: '@username', url: '#' },
   },
   images: {
-    // Foto asli cutout transparan (disimpan di public/images/)
-    portrait: '/images/portrait.png',
-    reveal: '/images/portrait-reveal.png?v=2',
+    // Foto asli cutout transparan WebP teroptimasi (disimpan di public/images/)
+    portrait: '/images/portrait.webp',
+    reveal: '/images/portrait-reveal.webp',
     revealFilter: 'none',
-    sky: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=2000&q=80',
-    subject: '/images/hero-subject.png',
+    sky: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=75',
+    subject: '/images/hero-subject.webp',
   },
 };

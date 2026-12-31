@@ -20,6 +20,8 @@ function ProjectCard({ item, onOpen }) {
         <img
           src={item.img}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
         />
       </div>
@@ -44,6 +46,8 @@ function CertCard({ item, onOpen }) {
       <img
         src={item.img}
         alt={item.title}
+        loading="lazy"
+        decoding="async"
         className="aspect-[10/7] w-full rounded-xl object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
       />
       <span className="absolute inset-2 grid place-items-center rounded-xl bg-slate-900/45 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -128,6 +132,7 @@ export default function PortfolioSection() {
   const [distances, setDistances] = useState([0, 0, 0]);
   const [bounds, setBounds] = useState({ canPrev: false, canNext: true });
   const section = useRef(null);
+  const sectionTopRef = useRef(0);
   const tracks = useRef([]);
 
   const x0 = useMotionValue(0);
@@ -143,9 +148,9 @@ export default function PortfolioSection() {
   const index = TABS.findIndex((t) => t.key === tab);
   const distance = distances[index];
 
-  const sync = () => {
-    if (!section.current) return;
-    const scrolled = -section.current.getBoundingClientRect().top;
+  const sync = (latestY) => {
+    const y = typeof latestY === 'number' ? latestY : window.scrollY;
+    const scrolled = y - sectionTopRef.current;
     const clamped = Math.min(Math.max(scrolled, 0), distance);
     xs[index].set(-clamped);
     const nextPrev = clamped > 12;
@@ -157,13 +162,18 @@ export default function PortfolioSection() {
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', sync);
-  useLayoutEffect(sync, [index, distance]);
+  useLayoutEffect(() => {
+    if (section.current) sectionTopRef.current = window.scrollY + section.current.getBoundingClientRect().top;
+    sync(window.scrollY);
+  }, [index, distance]);
 
   useLayoutEffect(() => {
-    const measure = () =>
+    const measure = () => {
+      if (section.current) sectionTopRef.current = window.scrollY + section.current.getBoundingClientRect().top;
       setDistances(tracks.current.map((el) => (el ? Math.max(0, el.offsetWidth - document.documentElement.clientWidth) : 0)));
+    };
     measure();
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measure, { passive: true });
     return () => window.removeEventListener('resize', measure);
   }, []);
 

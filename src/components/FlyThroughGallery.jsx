@@ -36,6 +36,8 @@ function Photo({ src, i, p }) {
     <motion.img
       src={src}
       alt={`Dokumentasi ${i + 1}`}
+      loading="lazy"
+      decoding="async"
       style={{ scale, x, y, rotate: rot, opacity }}
       className={`absolute w-[40vw] ${ratio} rounded-2xl object-cover shadow-[0_25px_55px_-12px_rgba(15,23,42,0.3)] ring-1 ring-black/5 md:w-[21vw]`}
     />

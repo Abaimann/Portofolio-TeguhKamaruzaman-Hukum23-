@@ -4,6 +4,15 @@
 body { @apply bg-[#050811] font-sans text-white antialiased; }
 @layer base { h1, h2, h3 { @apply font-display; } }
 
+@keyframes star-twinkle {
+  from { opacity: 0.2; }
+  to { opacity: 0.9; }
+}
+
+.star-twinkle {
+  animation: star-twinkle var(--dur, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
 @keyframes footer-float {
   from { transform: translate3d(0, 4px, 0); }
   to { transform: translate3d(0, -10px, 0); }
@@ -12,6 +21,11 @@ body { @apply bg-[#050811] font-sans text-white antialiased; }
 .footer-float {
   animation: footer-float var(--dur, 3.2s) ease-in-out var(--delay, 0s) infinite alternate;
   will-change: transform;
+}
+
+[data-paused='true'] .footer-float,
+[data-paused='true'] .star-twinkle {
+  animation-play-state: paused;
 }
 
 .footer-sticker {
@@ -26,5 +40,6 @@ body { @apply bg-[#050811] font-sans text-white antialiased; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-float { animation: none; }
+  .footer-float,
+  .star-twinkle { animation: none; }
 }

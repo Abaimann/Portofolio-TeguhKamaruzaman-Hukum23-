@@ -145,6 +145,8 @@ export default function ContactSection() {
                 <img
                   src={data.candid || gallery[0]}
                   alt={data.fullName}
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[4/3] w-full object-cover object-top transition duration-700 ease-out group-hover:scale-105"
                 />
               </div>

@@ -42,10 +42,16 @@ function Reveal() {
   });
 
   useEffect(() => {
-    const img = new Image();
-    img.src = data.images.reveal;
-    img.onload = () => { revealImgRef.current = img; };
     maskCanvasRef.current = document.createElement('canvas');
+
+    const loadReveal = () => {
+      if (revealImgRef.current) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = data.images.reveal;
+      img.onload = () => { revealImgRef.current = img; };
+      revealImgRef.current = img;
+    };
 
     const syncSize = () => {
       const box = boxRef.current;
@@ -53,7 +59,7 @@ function Reveal() {
       const mask = maskCanvasRef.current;
       if (!box || !canvas || !mask) return;
       const rect = box.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(rect.width));
       const h = Math.max(1, Math.round(rect.height));
       if (sizeRef.current.w === w && sizeRef.current.h === h && sizeRef.current.dpr === dpr) return;
@@ -68,10 +74,23 @@ function Reveal() {
 
     syncSize();
     const ro = new ResizeObserver(syncSize);
-    if (boxRef.current) ro.observe(boxRef.current);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          loadReveal();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '350px' }
+    );
+    if (boxRef.current) {
+      ro.observe(boxRef.current);
+      io.observe(boxRef.current);
+    }
 
     return () => {
       ro.disconnect();
+      io.disconnect();
       cancelAnimationFrame(stateRef.current.frame);
     };
   }, []);
@@ -132,7 +151,7 @@ function Reveal() {
     }
 
     ctx.clearRect(0, 0, w, h);
-    if (rImg && rImg.naturalWidth > 0) {
+    if (rImg && rImg.complete && rImg.naturalWidth > 0) {
       const { dx, dy, dw, dh } = getContainBottomRect(w, h, rImg.naturalWidth, rImg.naturalHeight);
       ctx.save();
       ctx.globalCompositeOperation = 'source-over';
@@ -155,6 +174,12 @@ function Reveal() {
   };
 
   const handleMove = (e) => {
+    if (!revealImgRef.current) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = data.images.reveal;
+      revealImgRef.current = img;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const s = stateRef.current;
     s.tx = e.clientX - rect.left;
@@ -185,6 +210,8 @@ function Reveal() {
       <img
         src={data.images.portrait}
         alt={data.fullName}
+        loading="lazy"
+        decoding="async"
         draggable="false"
         className="absolute inset-0 h-full w-full object-contain object-bottom"
       />
