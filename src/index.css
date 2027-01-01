@@ -1,6 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 body { @apply bg-[#050811] font-sans text-white antialiased; }
 @layer base { h1, h2, h3 { @apply font-display; } }
 
@@ -23,9 +39,32 @@ body { @apply bg-[#050811] font-sans text-white antialiased; }
   will-change: transform;
 }
 
+@keyframes foliage-sway {
+  from { transform: rotate(-0.55deg) translate3d(0, 0, 0); }
+  to { transform: rotate(0.55deg) translate3d(2px, 1px, 0); }
+}
+
+.foliage-sway {
+  animation: foliage-sway var(--dur, 6.5s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
 [data-paused='true'] .footer-float,
-[data-paused='true'] .star-twinkle {
+[data-paused='true'] .star-twinkle,
+[data-paused='true'] .foliage-sway {
   animation-play-state: paused;
+}
+
+.footer-pos {
+  left: var(--mx);
+  top: var(--my);
+}
+
+@media (min-width: 768px) {
+  .footer-pos {
+    left: var(--dx);
+    top: var(--dy);
+  }
 }
 
 .footer-sticker {
@@ -41,5 +80,6 @@ body { @apply bg-[#050811] font-sans text-white antialiased; }
 
 @media (prefers-reduced-motion: reduce) {
   .footer-float,
-  .star-twinkle { animation: none; }
+  .star-twinkle,
+  .foliage-sway { animation: none; }
 }

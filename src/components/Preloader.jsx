@@ -49,6 +49,9 @@ export default function Preloader() {
       document.fonts?.ready?.catch(() => {}) ?? Promise.resolve(),
       preloadImage(data.images.subject),
       preloadImage(data.images.sky),
+      preloadImage(data.images.foliageLeft),
+      preloadImage(data.images.foliageRight),
+      preloadImage(data.images.foliageBottom),
     ]).then(() => {
       assetsReady = true;
     });

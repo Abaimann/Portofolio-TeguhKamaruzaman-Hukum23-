@@ -9,107 +9,13 @@ const STARS = [
   [46, 20, 0.9, 2.0], [74, 33, 1.0, 1.1],
 ];
 
-// Frame dedaunan berlapis ramping (jumlah node SVG dipangkas >55% tanpa mengurangi kerimbunan)
-function Foliage() {
-  return (
-    <svg viewBox="0 0 420 900" preserveAspectRatio="xMinYMid slice" className="h-full w-full">
-      <g fill="#142c1a">
-        <path d="M-20 900V0h108C58 175 170 290 98 475S72 755 150 900z" />
-        <path d="M48 210Q210 75 415 88L408 112Q220 118 82 252z" />
-        {Array.from({ length: 34 }, (_, i) => {
-          const top = i < 20;
-          const x = top ? (i * 61) % 390 : (i * 43) % 250;
-          const y = top ? (i * 37) % 190 : 620 + ((i * 67) % 280);
-          return (
-            <ellipse
-              key={`a-${i}`}
-              cx={x}
-              cy={y}
-              rx={34 + (i % 10)}
-              ry={14 + (i % 5)}
-              transform={`rotate(${(i * 61) % 180} ${x} ${y})`}
-            />
-          );
-        })}
-      </g>
-      <g fill="#0b1c11">
-        <path d="M-20 900V0h86C34 185 142 308 74 488S56 765 128 900z" />
-        <path d="M40 170Q188 86 385 102L378 120Q202 114 66 226z" />
-        {Array.from({ length: 38 }, (_, i) => {
-          const top = i < 22;
-          const x = top ? (i * 53) % 360 : (i * 37) % 230;
-          const y = top ? (i * 31) % 175 : 665 + ((i * 53) % 240);
-          return (
-            <ellipse
-              key={`b-${i}`}
-              cx={x}
-              cy={y}
-              rx={31 + (i % 9)}
-              ry={13 + (i % 4)}
-              transform={`rotate(${(i * 73) % 180} ${x} ${y})`}
-            />
-          );
-        })}
-      </g>
-      <g fill="#050e08">
-        <path d="M-25 900V0h66C18 190 112 315 54 495S40 770 100 900z" />
-        {Array.from({ length: 30 }, (_, i) => {
-          const top = i < 16;
-          const x = top ? (i * 47) % 310 : (i * 31) % 205;
-          const y = top ? (i * 29) % 150 : 710 + ((i * 47) % 200);
-          return (
-            <ellipse
-              key={`c-${i}`}
-              cx={x}
-              cy={y}
-              rx={30 + (i % 8)}
-              ry={12 + (i % 4)}
-              transform={`rotate(${(i * 83) % 180} ${x} ${y})`}
-            />
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
-
-function BottomBushes() {
-  return (
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
-      <g fill="#142c1a">
-        <path d="M0 240V145Q110 80 230 140T470 155Q620 195 790 165T1140 145Q1290 95 1440 140V240z" />
-      </g>
-      <g fill="#0b1c11">
-        <path d="M0 240V165Q140 108 290 165T580 185Q740 212 910 180T1210 158Q1335 128 1440 165V240z" />
-        {Array.from({ length: 16 }, (_, i) => {
-          const side = i < 8 ? i * 52 : 1040 + (i - 8) * 52;
-          const y = 148 + ((i * 23) % 58);
-          return (
-            <ellipse
-              key={i}
-              cx={side}
-              cy={y}
-              rx={34 + (i % 12)}
-              ry={14 + (i % 6)}
-              transform={`rotate(${(i * 37) % 180} ${side} ${y})`}
-            />
-          );
-        })}
-      </g>
-      <g fill="#050e08">
-        <path d="M0 240V195Q190 145 380 202T760 214Q980 205 1170 175T1440 192V240z" />
-      </g>
-    </svg>
-  );
-}
-
 export default function HeroParallax() {
   const ref = useRef(null);
   const [inView, setInView] = useState(true);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const sp = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.3 });
 
-  // Jeda animasi bintang saat Hero sudah keluar dari viewport
+  // Jeda animasi bintang & embusan daun saat Hero sudah keluar dari viewport
   useEffect(() => {
     if (!ref.current) return undefined;
     const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '80px' });
@@ -117,8 +23,9 @@ export default function HeroParallax() {
     return () => io.disconnect();
   }, []);
 
-  const skyScale = useTransform(sp, [0, 1], [1.14, 1]);
-  const skyY = useTransform(sp, [0, 1], ['0%', '8%']);
+  // Scale tetap >= 1.08 sehingga tidak pernah meninggalkan celah gelap di tepi atas saat skyY bergeser
+  const skyScale = useTransform(sp, [0, 1], [1.18, 1.08]);
+  const skyY = useTransform(sp, [0, 1], ['-3%', '3%']);
   const exitDim = useTransform(sp, [0.68, 1], [0, 0.72]);
 
   const textY = useTransform(sp, [0.10, 0.62, 1], ['28vh', '0vh', '-18vh']);
@@ -130,13 +37,13 @@ export default function HeroParallax() {
 
   const ridgeY = useTransform(sp, [0.65, 1], ['0vh', '-5vh']);
 
-  const leftLeafX = useTransform(sp, [0, 0.56], ['0vw', '-28vw']);
-  const rightLeafX = useTransform(sp, [0, 0.56], ['0vw', '28vw']);
-  const leafScale = useTransform(sp, [0, 0.58], [1, 1.55]);
-  const leafOpacity = useTransform(sp, [0.28, 0.52], [1, 0]);
+  const leftLeafX = useTransform(sp, [0, 0.56], ['0vw', '-32vw']);
+  const rightLeafX = useTransform(sp, [0, 0.56], ['0vw', '32vw']);
+  const leafScale = useTransform(sp, [0, 0.58], [1.02, 1.48]);
+  const leafOpacity = useTransform(sp, [0.28, 0.54], [1, 0]);
 
   const bushY = useTransform(sp, [0, 0.5], ['0vh', '18vh']);
-  const bushScale = useTransform(sp, [0, 0.5], [1, 1.35]);
+  const bushScale = useTransform(sp, [0, 0.5], [1.02, 1.3]);
   const bushOpacity = useTransform(sp, [0.24, 0.48], [1, 0]);
 
   return (
@@ -161,7 +68,7 @@ export default function HeroParallax() {
           }}
         />
 
-        {/* Bintang berkelip berbasis CSS GPU (tanpa loop JS Framer Motion) */}
+        {/* Bintang berkelip berbasis CSS GPU */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 50"
@@ -194,13 +101,13 @@ export default function HeroParallax() {
           ))}
         </motion.h1>
 
-        {/* Subjek utama bergerak lebih cepat (kedalaman foreground) */}
+        {/* Subjek utama tepat di tengah layar (proporsional di mobile & desktop) */}
         <motion.img
           src={data.images.subject}
           alt={data.fullName}
           decoding="async"
-          style={{ scale: subjectScale, y: subjectY }}
-          className="absolute bottom-0 left-1/2 z-20 h-[60vh] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_34px_rgba(0,0,0,0.65)] will-change-transform sm:h-[68vh]"
+          style={{ x: '-50%', scale: subjectScale, y: subjectY }}
+          className="absolute bottom-0 left-1/2 z-20 h-[54vh] object-contain object-bottom drop-shadow-[0_14px_34px_rgba(0,0,0,0.65)] will-change-transform sm:h-[62vh] md:h-[68vh]"
         />
 
         {/* Punggung bukit gelap depan yang naik menyambung ke About */}
@@ -215,26 +122,52 @@ export default function HeroParallax() {
           <path d="M0 160V122Q280 96 560 124T1120 116Q1290 108 1440 126V160z" fill="#050811" />
         </motion.svg>
 
-        {/* Dedaunan kiri & kanan membelah keluar */}
+        {/* Pohon & dedaunan fotorealistik kiri: penuh tinggi layar (tanpa garis potong bawah), ramping di tepi mobile */}
         <motion.div
           style={{ x: leftLeafX, scale: leafScale, opacity: leafOpacity }}
-          className="pointer-events-none absolute inset-y-0 left-0 z-30 w-[34vw] origin-left will-change-transform"
+          className="pointer-events-none absolute inset-y-0 -left-[16vw] z-30 aspect-[3/4] h-full origin-left will-change-transform sm:-left-[8vw] md:-left-[3vw] lg:-left-[1vw]"
         >
-          <Foliage />
-        </motion.div>
-        <motion.div
-          style={{ x: rightLeafX, scale: leafScale, opacity: leafOpacity }}
-          className="pointer-events-none absolute inset-y-0 right-0 z-30 w-[34vw] origin-right will-change-transform"
-        >
-          <div className="h-full w-full -scale-x-100"><Foliage /></div>
+          <span className="block h-full w-full origin-left max-sm:scale-x-[0.8]">
+            <img
+              src={data.images.foliageLeft}
+              alt=""
+              decoding="async"
+              draggable="false"
+              className="foliage-sway h-full w-full origin-top-left object-contain object-left-bottom drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+              style={{ '--dur': '6.8s', '--delay': '-1.2s' }}
+            />
+          </span>
         </motion.div>
 
-        {/* Semak bawah turun memudar */}
+        {/* Pohon & dedaunan fotorealistik kanan (asimetris alami): penuh tinggi layar, ramping di tepi mobile */}
+        <motion.div
+          style={{ x: rightLeafX, scale: leafScale, opacity: leafOpacity }}
+          className="pointer-events-none absolute inset-y-0 -right-[16vw] z-30 aspect-[3/4] h-full origin-right will-change-transform sm:-right-[8vw] md:-right-[3vw] lg:-right-[1vw]"
+        >
+          <span className="block h-full w-full origin-right max-sm:scale-x-[0.8]">
+            <img
+              src={data.images.foliageRight}
+              alt=""
+              decoding="async"
+              draggable="false"
+              className="foliage-sway h-full w-full origin-top-right object-contain object-right-bottom drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+              style={{ '--dur': '7.4s', '--delay': '-3.6s' }}
+            />
+          </span>
+        </motion.div>
+
+        {/* Semak & pakis hutan fotorealistik bawah turun memudar saat scroll */}
         <motion.div
           style={{ y: bushY, scale: bushScale, opacity: bushOpacity }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[32] h-[26vh] origin-bottom will-change-transform"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[32] h-[19vh] origin-bottom will-change-transform sm:h-[23vh] md:h-[26vh]"
         >
-          <BottomBushes />
+          <img
+            src={data.images.foliageBottom}
+            alt=""
+            decoding="async"
+            draggable="false"
+            className="h-full w-full object-cover object-top drop-shadow-[0_-6px_18px_rgba(0,0,0,0.55)]"
+          />
         </motion.div>
 
         {/* Penyelaras gelap saat meluncur ke About */}
@@ -245,7 +178,7 @@ export default function HeroParallax() {
         />
 
         {/* Gradien bawah lembut ke #050811 */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-44 bg-gradient-to-t from-[#050811] via-[#050811]/75 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-36 bg-gradient-to-t from-[#050811] via-[#050811]/65 to-transparent" />
       </div>
     </section>
   );

@@ -39,5 +39,8 @@ export const data = {
     revealFilter: 'none',
     sky: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=75',
     subject: '/images/hero-subject.webp',
+    foliageLeft: '/images/hero-foliage-left.webp',
+    foliageRight: '/images/hero-foliage-right.webp',
+    foliageBottom: '/images/hero-bushes-bottom.webp',
   },
 };
