@@ -1,5 +1,6 @@
 import { MotionConfig } from 'framer-motion';
 import Preloader from './components/Preloader';
+import SmoothScroll from './components/SmoothScroll';
 import Navbar from './components/Navbar';
 import HeroParallax from './components/HeroParallax';
 import AboutSection from './components/AboutSection';
@@ -15,6 +16,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Preloader />
+      <SmoothScroll />
       <Navbar />
       <main>
         <HeroParallax />

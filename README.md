@@ -25,7 +25,7 @@ Website portofolio modern milik **Teguh Kamaruzaman (Hukum 23)** yang dibangun d
 
 - **Kompresi Aset WebP**: Seluruh cutout transparan (`hero-subject`, `portrait`, `portrait-reveal`), foto candid, dan 10 foto galeri dikonversi ke WebP (total ukuran `public/images/` turun **69.6%** dari `2.50 MB` menjadi `760 KB`), dilengkapi `loading="lazy"`, `decoding="async"`, dan `<link rel="preload">` untuk gambar Hero.
 - **Precompute `TopoBackground` (~100× lebih cepat)**: Evaluasi fungsi kontur *marching squares* dicache sekali per simpul grid (`Float32Array`) lalu dirender ke satu tile PNG offscreen berulang.
-- **Zero-Re-Render Pointer & Throttled Scroll**: Pergerakan mata maskot `Navbar` memperbarui transform SVG langsung lewat `ref` + `rAF` tanpa React re-render per piksel; *scroll-spy* dan horizontal track di-throttle/dicache untuk menghindari *layout reflow*.
+- **Zero-Re-Render Pointer, Scroll Speed Limiter & Throttled Scroll**: Pembatas kecepatan scroll (`SmoothScroll.jsx`, maks `900 px/s` + peredam lonjakan wheel) menjaga transisi paralaks tetap halus tanpa mengganggu scroll internal; mata maskot `Navbar` bergerak langsung lewat `ref` + `rAF` tanpa React re-render per piksel; *scroll-spy* dan horizontal track dicache untuk menghindari *layout reflow*.
 - **Offscreen Animation Pausing & Lazy Reveal**: Bintang langit `Hero` dan 12 stiker `Footer` otomatis dijeda (`animation-play-state: paused`) via `IntersectionObserver` saat di luar viewport, serta aset reveal Spider-Man hanya dimuat saat seksi *About* mendekati layar.
 - **Vendor Chunk Splitting & Preconnect**: Vite memecah bundle `react-vendor` dan `motion-vendor` secara terpisah dengan `preconnect` ke Google Fonts dan Unsplash.
 
@@ -75,6 +75,7 @@ npm run build
     ├── index.css
     └── components/
         ├── Preloader.jsx
+        ├── SmoothScroll.jsx
         ├── Navbar.jsx
         ├── HeroParallax.jsx
         ├── AboutSection.jsx
